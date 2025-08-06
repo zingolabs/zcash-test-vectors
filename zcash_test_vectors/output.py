@@ -223,6 +223,30 @@ def tv_rust(filename, parts, vectors):
     else:
         raise ValueError('Invalid type(vectors)')
 
+def tv_rust_lazy_static(filename, parts, vectors):
+    print('use lazy_static::lazy_static;')
+    print('')
+    print('#[derive(Debug, Clone)]')
+    print('pub struct TestVector {')
+    for p in parts: 
+        rust_type = p[1]['rust_type'] if isinstance(p[1], dict) else p[1]
+        print('    pub %s: %s,' % (p[0], rust_type))
+    print('}')
+    print('')
+    print('// From https://github.com/zcash-hackworks/zcash-test-vectors/blob/master/%s.py' % filename)
+    print('lazy_static! {')
+    print('    pub static ref TEST_VECTORS: Vec<TestVector> = vec![')
+    for vector in vectors:
+        print('        TestVector {')
+        for p in parts: tv_part_rust(p[0], vector[p[0]], p[1], 3)
+        print('        },')
+    print('    ];')
+    print('}')
+    print('')
+    print('pub fn get_test_vectors() -> &\'static Vec<TestVector> {')
+    print('    &TEST_VECTORS')
+    print('}')
+
 
 #
 # Rendering functions
@@ -230,7 +254,7 @@ def tv_rust(filename, parts, vectors):
 
 def render_args():
     parser = argparse.ArgumentParser()
-    parser.add_argument('-t', '--target', choices=['zcash', 'json', 'rust'], default='rust')
+    parser.add_argument('-t', '--target', choices=['zcash', 'json', 'rust', 'rust-lazy'], default='rust')
     return parser.parse_args()
 
 def render_tv(args, filename, parts, vectors):
@@ -239,6 +263,8 @@ def render_tv(args, filename, parts, vectors):
 
     if args.target == 'rust':
         tv_rust(filename, parts, vectors)
+    elif args.target == 'rust-lazy':
+        tv_rust_lazy_static(filename, parts, vectors)
     elif args.target == 'zcash':
         tv_json(filename, parts, vectors, True)
     elif args.target == 'json':
