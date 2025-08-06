@@ -50,6 +50,7 @@ case "$2" in
         zip_0143
         zip_0243
         zip_0244
+        plain_transactions
         zip_0316
         zip_0320)
     ;;
